@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat App</title>
+</head>
+<body>
+  <input id="user" placeholder="Name" />
+  <input id="room" placeholder="Room" value="general" />
+  <button onclick="joinRoom()">Join</button>
+  <ul id="msgs"></ul>
+  <input id="msg" placeholder="Type message" />
+  <button onclick="sendMsg()">Send</button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    function joinRoom() {
+      socket.emit("join_room", {
+        user: document.getElementById("user").value || "Anon",
+        room: document.getElementById("room").value || "general"
+      });
+    }
+    function sendMsg() {
+      const input = document.getElementById("msg");
+      const room = document.getElementById("room").value || "general";
+      const user = document.getElementById("user").value || "Anon";
+      socket.emit("chat_message", { user, room, text: input.value });
+      input.value = "";
+    }
+    socket.on("chat_message", (data) => {
+      const li = document.createElement("li");
+      li.textContent = `${data.user}: ${data.text}`;
+      document.getElementById("msgs").appendChild(li);
+    });
+  </script>
+</body>
+</html>
